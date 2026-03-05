@@ -1,0 +1,188 @@
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+}
+
+.trade-tip {
+  background-color: #fffbe6;
+  border-bottom: 1rpx solid #ffe58f;
+  padding: 16rpx 30rpx;
+  text-align: center;
+}
+
+.trade-tip text {
+  font-size: 24rpx;
+  color: #ad6800;
+}
+
+.message-list {
+  flex: 1;
+  padding: 20rpx;
+  overflow-y: auto;
+  padding-bottom: 120rpx;
+}
+
+.message-item {
+  display: flex;
+  margin-bottom: 30rpx;
+  align-items: flex-start;
+}
+
+.message-item.mine {
+  flex-direction: row-reverse;
+}
+
+.message-item.other {
+  flex-direction: row;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 15rpx;
+  flex-shrink: 0;
+  background-color: #e0e0e0;
+}
+
+.avatar image {
+  width: 100%;
+  height: 100%;
+}
+
+.message-content {
+  max-width: 70%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sender-name {
+  font-size: 24rpx;
+  color: #666666;
+  margin-bottom: 8rpx;
+  padding: 0 10rpx;
+}
+
+.message-item.mine .sender-name {
+  text-align: right;
+}
+
+.message-item.other .sender-name {
+  text-align: left;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.message-item.mine .content {
+  align-items: flex-end;
+}
+
+.message-item.other .content {
+  align-items: flex-start;
+}
+
+.text {
+  padding: 20rpx 28rpx;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  line-height: 1.5;
+  word-wrap: break-word;
+  word-break: break-all;
+  white-space: pre-wrap;
+  min-width: 80rpx;
+  max-width: 100%;
+  display: block;
+}
+
+.message-item.other .text {
+  background-color: #2196F3;
+  color: #ffffff;
+  border-top-left-radius: 8rpx;
+  border-top-right-radius: 16rpx;
+  border-bottom-left-radius: 16rpx;
+  border-bottom-right-radius: 16rpx;
+}
+
+.message-item.mine .text {
+  background-color: #4CAF50;
+  color: #ffffff;
+  border-top-left-radius: 16rpx;
+  border-top-right-radius: 8rpx;
+  border-bottom-left-radius: 16rpx;
+  border-bottom-right-radius: 16rpx;
+}
+
+.time {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 8rpx;
+  padding: 0 10rpx;
+}
+
+.message-item.mine .time {
+  text-align: right;
+}
+
+.message-item.other .time {
+  text-align: left;
+}
+
+.input-area {
+  display: flex;
+  padding: 20rpx;
+  background-color: #ffffff;
+  border-top: 1rpx solid #e0e0e0;
+  align-items: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.input {
+  flex: 1;
+  height: 72rpx;
+  border: 1rpx solid #d0d0d0;
+  border-radius: 36rpx;
+  padding: 0 28rpx;
+  font-size: 30rpx;
+  background-color: #f8f8f8;
+}
+
+.input:focus {
+  border-color: #2196F3;
+  background-color: #ffffff;
+}
+
+.send-btn {
+  height: 72rpx;
+  padding: 0 36rpx;
+  background-color: #2196F3;
+  color: #ffffff;
+  border-radius: 36rpx;
+  font-size: 30rpx;
+  margin-left: 16rpx;
+  font-weight: 500;
+}
+
+.send-btn:active {
+  background-color: #1976D2;
+}
+
+.send-btn[disabled] {
+  background-color: #b0b0b0;
+  color: #ffffff;
+}
+
+.send-btn::after {
+  border-radius: 36rpx;
+  border: none;
+}

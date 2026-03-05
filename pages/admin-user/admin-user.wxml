@@ -1,0 +1,565 @@
+<view class="container">
+  <!-- 管理员头部 -->
+  <view class="admin-header">
+    <view class="header-left">
+      <text class="admin-title">👑 管理员后台</text>
+      <text class="admin-subtitle">HEU校园二手信息平台管理系统</text>
+    </view>
+    <button class="logout-btn" bindtap="handleLogout">退出</button>
+  </view>
+  
+  <!-- 功能导航 -->
+  <view class="nav-tabs">
+    <view 
+      class="nav-tab {{currentTab === 'users' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="users"
+    >
+      用户管理
+    </view>
+    <view
+      class="nav-tab {{currentTab === 'goods' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="goods"
+    >
+      商品管理
+    </view>
+    <view
+      class="nav-tab {{currentTab === 'demands' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="demands"
+    >
+      需求管理
+    </view>
+    <view
+      class="nav-tab {{currentTab === 'ban' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="ban"
+    >
+      封禁管理
+    </view>
+    <view 
+      class="nav-tab {{currentTab === 'reset' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="reset"
+    >
+      密码重置
+    </view>
+    <view 
+      class="nav-tab {{currentTab === 'announce' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="announce"
+    >
+      公告管理
+    </view>
+    <view 
+      class="nav-tab {{currentTab === 'appeal' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="appeal"
+    >
+      账号申诉
+    </view>
+    <view 
+      class="nav-tab {{currentTab === 'feedback' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="feedback"
+    >
+      用户建议
+    </view>
+  </view>
+  
+  <!-- 用户管理 -->
+  <view class="content" wx:if="{{currentTab === 'users'}}">
+    <!-- 搜索栏 -->
+    <view class="search-bar">
+      <input 
+        class="search-input" 
+        placeholder="搜索用户" 
+        bindinput="handleSearch"
+        value="{{searchKeyword}}"
+      />
+    </view>
+    
+    <!-- 用户列表 -->
+    <view class="user-list">
+      <view class="user-item" wx:for="{{filteredUsers}}" wx:key="id">
+        <view class="user-avatar">
+          <image src="{{item.avatar || '../../static/avatar.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="user-info">
+          <text class="user-name">{{item.nickname}}</text>
+          <text class="user-time">注册时间：{{formatTime(item.createdAt)}}</text>
+        </view>
+        <view class="user-actions">
+          <view class="user-status {{item.isBanned ? 'banned' : 'normal'}}">
+            {{item.isBanned ? '已封禁' : '正常'}}
+          </view>
+          <button 
+            class="action-btn {{item.isBanned ? 'unban' : 'ban'}}" 
+            bindtap="handleBan" 
+            data-user="{{item}}"
+          >
+            {{item.isBanned ? '解封' : '封禁'}}
+          </button>
+        </view>
+      </view>
+      
+      <view class="empty" wx:if="{{filteredUsers.length === 0}}">
+        <text>暂无用户数据</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 商品管理 -->
+  <view class="content" wx:if="{{currentTab === 'goods'}}">
+    <!-- 搜索和筛选 -->
+    <view class="search-bar">
+      <input class="search-input" placeholder="搜索商品名称..." bindinput="onGoodsSearch" value="{{goodsSearchKeyword}}" />
+      <picker bindchange="onStatusFilterChange" value="{{statusFilterIndex}}" range="{{statusFilterOptions}}">
+        <view class="filter-picker">
+          {{statusFilterOptions[statusFilterIndex]}}
+        </view>
+      </picker>
+      <button class="search-btn" bindtap="loadGoodsList">搜索</button>
+    </view>
+    
+    <!-- 批量操作栏 -->
+    <view class="batch-actions" wx:if="{{selectedGoods.length > 0}}">
+      <text class="selected-count">已选{{selectedGoods.length}}项</text>
+      <button class="batch-btn danger" size="mini" bindtap="batchDeleteGoods">批量删除</button>
+      <button class="batch-btn" size="mini" bindtap="clearGoodsSelection">取消</button>
+    </view>
+    
+    <!-- 商品列表 -->
+    <view class="goods-list">
+      <view class="goods-item {{item.isAdminDeleted ? 'deleted' : ''}} {{item.isOffShelf ? 'offshelf' : ''}}" wx:for="{{filteredGoods}}" wx:key="id">
+        <checkbox checked="{{selectedGoods.indexOf(item.id) !== -1}}" bindtap="toggleGoodsSelect" data-id="{{item.id}}" />
+        <view class="goods-info">
+          <view class="goods-header">
+            <text class="goods-title">{{item.title}}</text>
+            <text class="goods-price">¥{{item.price}}</text>
+          </view>
+          <view class="goods-meta">
+            <text class="goods-status">
+              <text wx:if="{{item.isOffShelf}}" class="status-tag offshelf">已下架</text>
+              <text wx:elif="{{item.isAdminDeleted}}" class="status-tag deleted">已删除</text>
+              <text wx:elif="{{item.isSold}}" class="status-tag sold">已售</text>
+              <text wx:else class="status-tag onshelf">在售</text>
+            </text>
+            <text class="goods-seller">卖家: {{item.sellerName || '未知'}}</text>
+            <text class="goods-time">发布时间: {{item.createdAt}}</text>
+          </view>
+        </view>
+        <view class="goods-actions">
+          <button 
+            wx:if="{{!item.isAdminDeleted}}" 
+            class="action-btn danger-text" 
+            size="mini" 
+            bindtap="confirmDeleteGoods" 
+            data-id="{{item.id}}"
+          >
+            🗑️ 删除商品
+          </button>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{filteredGoods.length === 0}}">
+        <text>暂无商品数据</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 需求管理 -->
+  <view class="content" wx:if="{{currentTab === 'demands'}}">
+    <!-- 搜索栏 -->
+    <view class="search-bar">
+      <input class="search-input" placeholder="搜索需求标题/内容/发布者..." bindinput="onDemandSearch" value="{{demandSearchKeyword}}" />
+      <button class="search-btn" bindtap="loadDemandsList">刷新</button>
+    </view>
+
+    <!-- 批量操作栏 -->
+    <view class="batch-actions" wx:if="{{selectedDemands.length > 0}}">
+      <text class="selected-count">已选{{selectedDemands.length}}项</text>
+      <button class="batch-btn danger" size="mini" bindtap="batchDeleteDemands">批量删除</button>
+      <button class="batch-btn" size="mini" bindtap="clearDemandSelection">取消</button>
+    </view>
+
+    <!-- 需求列表 -->
+    <view class="goods-list">
+      <view class="goods-item" wx:for="{{filteredDemands}}" wx:key="id">
+        <checkbox checked="{{selectedDemands.indexOf(item.id) !== -1}}" bindtap="toggleDemandSelect" data-id="{{item.id}}" />
+        <view class="goods-info">
+          <view class="goods-header">
+            <text class="goods-title">{{item.title}}</text>
+            <text class="goods-price">{{item.expectedPrice ? '¥' + item.expectedPrice : '价格面议'}}</text>
+          </view>
+          <view class="goods-meta">
+            <text class="goods-seller">发布者: {{item.posterName || item.userName || '未知'}}</text>
+            <text class="goods-time">发布时间: {{item.createdAt}}</text>
+          </view>
+        </view>
+        <view class="goods-actions">
+          <button
+            class="action-btn danger-text"
+            size="mini"
+            bindtap="confirmDeleteDemand"
+            data-id="{{item.id}}"
+          >
+            🗑️ 删除
+          </button>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{filteredDemands.length === 0}}">
+        <text>暂无需求数据</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 封禁管理 -->
+  <view class="content" wx:if="{{currentTab === 'ban'}}">
+    <view class="ban-list">
+      <view class="ban-item" wx:for="{{bannedUsers}}" wx:key="id">
+        <view class="ban-user-info">
+          <text class="ban-name">{{item.nickname}}</text>
+          <text class="ban-reason">原因：{{item.banReason || '未说明'}}</text>
+          <text class="ban-time">封禁时间：{{formatTime(item.banTime)}}</text>
+        </view>
+        <button class="unban-btn" bindtap="handleUnban" data-user="{{item}}">
+          解封
+        </button>
+      </view>
+      
+      <view class="empty" wx:if="{{bannedUsers.length === 0}}">
+        <text>暂无封禁记录</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 密码重置管理 -->
+  <view class="content" wx:if="{{currentTab === 'reset'}}">
+    <view class="reset-list">
+      <view class="reset-item" wx:for="{{passwordResetRequests}}" wx:key="id">
+        <view class="reset-info">
+          <text class="reset-name">{{item.nickname}}</text>
+          <text class="reset-reason">原因：{{item.reason}}</text>
+          <text class="reset-time">申请时间：{{formatTime(item.createdAt)}}</text>
+          <view class="reset-status {{item.status}}">
+            {{item.status === 'pending' ? '待处理' : (item.status === 'completed' ? '已处理' : '已拒绝')}}
+          </view>
+        </view>
+        <view class="reset-actions" wx:if="{{item.status === 'pending'}}">
+          <button class="reset-btn confirm" bindtap="processResetRequest" data-request="{{item}}">
+            重置密码
+          </button>
+          <button class="reset-btn reject" bindtap="rejectResetRequest" data-request="{{item}}">
+            拒绝
+          </button>
+        </view>
+      </view>
+      
+      <view class="empty" wx:if="{{passwordResetRequests.length === 0}}">
+        <text>暂无密码重置请求</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 公告管理 -->
+  <view class="content" wx:if="{{currentTab === 'announce'}}">
+    <!-- 发布公告按钮 -->
+    <view class="announce-header">
+      <button class="add-btn" bindtap="showAnnounceModal">📝 发布新公告</button>
+    </view>
+    
+    <!-- 公告列表 -->
+    <view class="announce-list">
+      <view class="announce-item" wx:for="{{announcements}}" wx:key="id">
+        <view class="announce-content">
+          <view class="announce-title-row">
+            <text class="announce-title">{{item.title}}</text>
+            <view class="announce-status {{item.status}}">
+              {{item.status === 'active' ? '发布中' : (item.status === 'stopped' ? '已停止' : '已删除')}}
+            </view>
+          </view>
+          <text class="announce-text">{{item.content}}</text>
+          <text class="announce-time">发布时间：{{formatTime(item.createdAt)}}</text>
+        </view>
+        <view class="announce-actions">
+          <button class="action-btn-small edit" bindtap="editAnnounce" data-announce="{{item}}">编辑</button>
+          <button 
+            class="action-btn-small {{item.status === 'active' ? 'stop' : 'active'}}" 
+            bindtap="changeAnnounceStatus" 
+            data-id="{{item.id}}" 
+            data-status="{{item.status === 'active' ? 'stopped' : 'active'}}"
+          >
+            {{item.status === 'active' ? '停止' : '发布'}}
+          </button>
+          <button class="action-btn-small delete" bindtap="deleteAnnounce" data-id="{{item.id}}">删除</button>
+        </view>
+      </view>
+      
+      <view class="empty" wx:if="{{announcements.length === 0}}">
+        <text>暂无公告</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 发布公告弹窗 -->
+  <view class="modal-overlay" wx:if="{{showAnnounceModal}}" bindtap="closeAnnounceModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">发布公告</text>
+        <text class="modal-close" bindtap="closeAnnounceModal">✕</text>
+      </view>
+      <view class="modal-body">
+        <view class="form-item">
+          <input 
+            class="modal-input" 
+            placeholder="公告标题" 
+            bindinput="handleAnnounceTitle"
+            value="{{announceTitle}}"
+          />
+        </view>
+        <view class="form-item">
+          <textarea 
+            class="modal-textarea" 
+            placeholder="公告内容" 
+            bindinput="handleAnnounceContent"
+            value="{{announceContent}}"
+          ></textarea>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeAnnounceModal">取消</button>
+        <button class="confirm-btn" bindtap="publishAnnounce">发布</button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 编辑公告弹窗 -->
+  <view class="modal-overlay" wx:if="{{showEditModal}}" bindtap="closeEditModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">编辑公告</text>
+        <text class="modal-close" bindtap="closeEditModal">✕</text>
+      </view>
+      <view class="modal-body">
+        <view class="form-item">
+          <input 
+            class="modal-input" 
+            placeholder="公告标题" 
+            bindinput="handleEditingTitle"
+            value="{{editingTitle}}"
+          />
+        </view>
+        <view class="form-item">
+          <textarea 
+            class="modal-textarea" 
+            placeholder="公告内容" 
+            bindinput="handleEditingContent"
+            value="{{editingContent}}"
+          ></textarea>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeEditModal">取消</button>
+        <button class="confirm-btn" bindtap="saveAnnounce">保存</button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 封禁/解封弹窗 -->
+  <view class="modal-overlay" wx:if="{{showBanModal}}" bindtap="closeBanModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">{{isUnban ? '解封用户' : '封禁用户'}}</text>
+        <text class="modal-close" bindtap="closeBanModal">✕</text>
+      </view>
+      <view class="modal-body">
+        <view class="target-user">
+          <text>用户名：{{targetUser.nickname}}</text>
+        </view>
+        <view class="input-group" wx:if="{{!isUnban}}">
+          <text class="input-label">封禁原因</text>
+          <textarea 
+            class="reason-input" 
+            placeholder="请输入封禁原因" 
+            bindinput="handleReasonInput"
+            value="{{banReason}}"
+          ></textarea>
+        </view>
+        <view class="input-group">
+          <text class="input-label">操作备注</text>
+          <textarea 
+            class="reason-input" 
+            placeholder="请输入备注信息" 
+            bindinput="handleReasonInput"
+            value="{{banReason}}"
+          ></textarea>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeBanModal">取消</button>
+        <button 
+          class="confirm-btn {{isUnban ? 'unban' : 'ban'}}" 
+          bindtap="confirmBan"
+        >
+          {{isUnban ? '确认解封' : '确认封禁'}}
+        </button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 反馈处理弹窗 -->
+  <view class="modal-overlay" wx:if="{{showFeedbackModal}}" bindtap="closeFeedbackModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">处理反馈</text>
+        <text class="modal-close" bindtap="closeFeedbackModal">✕</text>
+      </view>
+      <view class="modal-body" wx:if="{{currentFeedback}}">
+        <view class="feedback-detail">
+          <text class="detail-label">用户：</text>
+          <text class="detail-value">{{currentFeedback.userName}}</text>
+        </view>
+        <view class="feedback-detail">
+          <text class="detail-label">联系方式：</text>
+          <text class="detail-value">{{currentFeedback.userPhone}}</text>
+        </view>
+        <view class="feedback-detail">
+          <text class="detail-label">类型：</text>
+          <text class="detail-value">{{currentFeedback.type === 'suggestion' ? '功能建议' : (currentFeedback.type === 'bug' ? 'Bug报告' : (currentFeedback.type === 'experience' ? '体验优化' : '其他'))}}</text>
+        </view>
+        <view class="feedback-detail">
+          <text class="detail-label">内容：</text>
+          <text class="detail-value">{{currentFeedback.description}}</text>
+        </view>
+        <view class="input-group">
+          <text class="input-label">处理状态</text>
+          <view class="status-select">
+            <view 
+              class="status-option {{handleStatus === 'processing' ? 'selected' : ''}}"
+              bindtap="setHandleStatus"
+              data-status="processing"
+            >处理中</view>
+            <view 
+              class="status-option {{handleStatus === 'resolved' ? 'selected' : ''}}"
+              bindtap="setHandleStatus"
+              data-status="resolved"
+            >已解决</view>
+            <view 
+              class="status-option {{handleStatus === 'closed' ? 'selected' : ''}}"
+              bindtap="setHandleStatus"
+              data-status="closed"
+            >已关闭</view>
+          </view>
+        </view>
+        <view class="input-group">
+          <text class="input-label">处理备注</text>
+          <textarea 
+            class="reason-input" 
+            placeholder="请输入处理备注" 
+            bindinput="handleNoteInput"
+            value="{{handleNote}}"
+          ></textarea>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeFeedbackModal">取消</button>
+        <button class="confirm-btn" bindtap="confirmHandleFeedback">确认处理</button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 账号申诉管理 -->
+  <view class="content" wx:if="{{currentTab === 'appeal'}}">
+    <view class="appeal-list">
+      <view class="appeal-item" wx:for="{{accountAppeals}}" wx:key="id">
+        <view class="appeal-info">
+          <text class="appeal-name">{{item.nickname}}</text>
+          <text class="appeal-reason">申诉理由：{{item.reason}}</text>
+          <text class="appeal-ban-reason">原封禁原因：{{item.banReason}}</text>
+          <text class="appeal-time">申诉时间：{{formatTime(item.createdAt)}}</text>
+          <view class="appeal-status {{item.status}}">
+            {{item.status === 'pending' ? '待处理' : (item.status === 'approved' ? '已通过' : '已拒绝')}}
+          </view>
+        </view>
+        <view class="appeal-actions" wx:if="{{item.status === 'pending'}}">
+          <button class="appeal-btn approve" bindtap="approveAppeal" data-appeal="{{item}}">
+            通过
+          </button>
+          <button class="appeal-btn reject" bindtap="rejectAppeal" data-appeal="{{item}}">
+            拒绝
+          </button>
+        </view>
+      </view>
+      
+      <view class="empty" wx:if="{{accountAppeals.length === 0}}">
+        <text>暂无申诉记录</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 用户反馈管理 -->
+  <view class="content" wx:if="{{currentTab === 'feedback'}}">
+    <view class="filter-bar">
+      <view class="filter-item" bindtap="showFeedbackTypeFilter">
+        <text>{{filterFeedbackType || '全部类型'}}</text>
+        <text class="filter-arrow">▼</text>
+      </view>
+      <view class="filter-item" bindtap="showFeedbackStatusFilter">
+        <text>{{filterFeedbackStatus === '' ? '全部状态' : (filterFeedbackStatus === 'pending' ? '待处理' : (filterFeedbackStatus === 'processing' ? '处理中' : (filterFeedbackStatus === 'resolved' ? '已解决' : '已关闭')))}}</text>
+        <text class="filter-arrow">▼</text>
+      </view>
+    </view>
+    
+    <view class="feedback-list">
+      <view class="feedback-item" wx:for="{{filteredFeedbacks}}" wx:key="id">
+        <view class="feedback-header">
+          <text class="feedback-user">{{item.userName}}</text>
+          <text class="feedback-time">{{formatTime(item.createdAt)}}</text>
+        </view>
+        <view class="feedback-type-tag {{item.type}}">
+          {{item.type === 'suggestion' ? '功能建议' : (item.type === 'bug' ? 'Bug报告' : (item.type === 'experience' ? '体验优化' : '其他'))}}
+        </view>
+        <view class="feedback-content">
+          <text>{{item.description}}</text>
+        </view>
+        <view class="feedback-images" wx:if="{{item.images && item.images.length > 0}}">
+          <image 
+            wx:for="{{item.images}}" 
+            wx:for-item="img" 
+            src="{{img}}" 
+            mode="aspectFill"
+            wx:key="*this"
+          ></image>
+        </view>
+        <view class="feedback-status {{item.status}}">
+          {{item.status === 'pending' ? '待处理' : (item.status === 'processing' ? '处理中' : (item.status === 'resolved' ? '已解决' : '已关闭'))}}
+        </view>
+        <view class="feedback-actions">
+          <button class="action-btn-small" bindtap="showFeedbackDetail" data-feedback="{{item}}">查看详情</button>
+          <button class="action-btn-small" bindtap="showHandleModal" data-feedback="{{item}}" wx:if="{{item.status === 'pending' || item.status === 'processing'}}">处理</button>
+        </view>
+      </view>
+      
+      <view class="empty" wx:if="{{filteredFeedbacks.length === 0}}">
+        <text>暂无反馈记录</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 操作日志 -->
+  <view class="log-section">
+    <view class="log-header">
+      <text class="log-title">📋 操作日志</text>
+    </view>
+    <view class="log-list">
+      <view class="log-item" wx:for="{{adminLogs}}" wx:key="index">
+        <text class="log-action">{{item.action}}</text>
+        <text class="log-time">{{item.time}}</text>
+      </view>
+      <view class="empty" wx:if="{{adminLogs.length === 0}}">
+        <text>暂无操作记录</text>
+      </view>
+    </view>
+  </view>
+</view>

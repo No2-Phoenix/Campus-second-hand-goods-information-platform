@@ -1,0 +1,211 @@
+<view class="container">
+  <!-- 用户信息头部 -->
+  <view class="user-info">
+    <view class="avatar-wrapper" bindtap="handleAvatarClick">
+      <view class="avatar">
+        <image src="{{userInfo.avatar || '../../static/avatar.png'}}" mode="aspectFill"></image>
+        <view class="avatar-edit-icon">📷</view>
+      </view>
+    </view>
+    <view class="info">
+      <view class="nickname-wrapper" bindtap="handleNicknameEdit">
+        <text class="nickname">{{userInfo.nickname || '未登录'}}</text>
+        <text class="edit-icon">✏️</text>
+      </view>
+      <text class="auth-status">{{userInfo.isCampusAuth ? '已认证' : '未认证'}}</text>
+    </view>
+    <navigator url="/pages/login/login" class="login-btn" wx:if="{{!isLoggedIn}}">
+      登录/注册
+    </navigator>
+  </view>
+  
+  <!-- 菜单列表 -->
+  <view class="menu-list">
+    <navigator url="/pages/my-goods/my-goods" class="menu-item">
+      <view class="menu-icon">
+        <text>📦</text>
+      </view>
+      <text class="menu-text">我的商品</text>
+      <text class="menu-arrow">›</text>
+    </navigator>
+    
+    <navigator url="/pages/my-collections/my-collections" class="menu-item">
+      <view class="menu-icon">
+        <text>❤️</text>
+      </view>
+      <text class="menu-text">我的收藏</text>
+      <text class="menu-arrow">›</text>
+    </navigator>
+    
+    <navigator url="/pages/messages/messages" class="menu-item">
+      <view class="menu-icon">
+        <text>💬</text>
+      </view>
+      <text class="menu-text">消息中心</text>
+      <view class="menu-right">
+        <view class="unread-badge" wx:if="{{hasUnreadMessage}}">
+          {{unreadMessageCount > 99 ? '99+' : unreadMessageCount}}
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </navigator>
+    
+    <view class="menu-item" bindtap="showNotOpen">
+      <view class="menu-icon">
+        <text>🏫</text>
+      </view>
+      <text class="menu-text">校园认证</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    
+    <navigator url="/pages/feedback/feedback" class="menu-item">
+      <view class="menu-icon">
+        <text>💬</text>
+      </view>
+      <text class="menu-text">用户反馈</text>
+      <text class="menu-arrow">›</text>
+    </navigator>
+    
+    <view class="menu-item danger-item" bindtap="showDeleteAccountModal">
+      <view class="menu-icon">
+        <text>🗑️</text>
+      </view>
+      <text class="menu-text danger-text">注销账号</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    
+    <navigator url="/pages/change-password/change-password" class="menu-item">
+      <view class="menu-icon">
+        <text>🔐</text>
+      </view>
+      <text class="menu-text">修改密码</text>
+      <text class="menu-arrow">›</text>
+    </navigator>
+  </view>
+  
+  <!-- 退出登录按钮 -->
+  <button class="logout-btn" bindtap="handleLogout" wx:if="{{isLoggedIn}}">
+    退出登录
+  </button>
+  
+  <!-- 头像上传弹窗 -->
+  <view class="modal-overlay" wx:if="{{showAvatarModal}}" bindtap="closeAvatarModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">更换头像</text>
+        <text class="modal-close" bindtap="closeAvatarModal">✕</text>
+      </view>
+      <view class="modal-body">
+        <view class="avatar-preview">
+          <image src="{{tempAvatar || userInfo.avatar || '../../static/avatar.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="upload-btn" bindtap="chooseAvatar">
+          <text>📁 选择图片</text>
+        </view>
+        <view class="upload-tip">
+          <text>支持 JPG、PNG 格式，最大 2MB</text>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeAvatarModal">取消</button>
+        <button class="confirm-btn" bindtap="saveAvatar" disabled="{{!tempAvatar}}">保存</button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 用户名修改弹窗 -->
+  <view class="modal-overlay" wx:if="{{showNicknameModal}}" bindtap="closeNicknameModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">修改用户名</text>
+        <text class="modal-close" bindtap="closeNicknameModal">✕</text>
+      </view>
+      <view class="modal-body">
+        <view class="input-group">
+          <input 
+            class="nickname-input" 
+            placeholder="请输入新用户名" 
+            bindinput="handleNicknameInput"
+            value="{{tempNickname}}"
+            maxlength="20"
+          />
+          <text class="char-count">{{tempNickname.length}}/20</text>
+        </view>
+        <view class="validation-result">
+          <text class="{{nicknameValidation.status === 'success' ? 'success' : (nicknameValidation.status === 'error' ? 'error' : '')}}">
+            {{nicknameValidation.message}}
+          </text>
+        </view>
+        <view class="rules-list">
+          <view class="rule-item">
+            <text class="rule-icon {{nicknameValidation.validChars ? 'success' : ''}}">✓</text>
+            <text>只能包含汉字、英文字母和符号(-_.)</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-icon {{nicknameValidation.lengthValid ? 'success' : ''}}">✓</text>
+            <text>长度 2-20 个字符</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-icon {{nicknameValidation.unique ? 'success' : ''}}">✓</text>
+            <text>用户名不与他人重复</text>
+          </view>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeNicknameModal">取消</button>
+        <button class="confirm-btn" bindtap="saveNickname" disabled="{{!nicknameValidation.valid}}">保存</button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 注销账号弹窗 -->
+  <view class="modal-overlay" wx:if="{{showDeleteModal}}" bindtap="closeDeleteModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">注销账号</text>
+        <text class="modal-close" bindtap="closeDeleteModal">✕</text>
+      </view>
+      <view class="modal-body">
+        <view class="warning-box">
+          <text class="warning-icon">⚠️</text>
+          <text class="warning-text">注销账号后将无法恢复，请谨慎操作！</text>
+        </view>
+        
+        <view class="delete-info">
+          <text class="info-text">您将注销以下账号：</text>
+          <text class="info-user">{{userInfo.nickname || '该账号'}}</text>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">请输入登录密码确认</text>
+          <input 
+            class="delete-password-input"
+            type="password"
+            placeholder="请输入密码"
+            bindinput="handleDeletePasswordInput"
+            value="{{deletePassword}}"
+          />
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">请再次输入密码确认</text>
+          <input 
+            class="delete-password-input"
+            type="password"
+            placeholder="请再次输入密码"
+            bindinput="handleDeleteConfirmPasswordInput"
+            value="{{deleteConfirmPassword}}"
+          />
+        </view>
+        
+        <view class="error-text" wx:if="{{deleteErrorMessage}}">{{deleteErrorMessage}}</view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeDeleteModal">取消</button>
+        <button class="confirm-btn danger" bindtap="confirmDeleteAccount" disabled="{{isDeleting}}">
+          {{isDeleting ? '注销中...' : '确认注销'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

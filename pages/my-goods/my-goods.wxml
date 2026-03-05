@@ -1,0 +1,41 @@
+<view class="container">
+  <!-- 状态切换栏 -->
+  <view class="tab-bar">
+    <view 
+      class="tab-item {{activeTab === 'selling' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="selling"
+    >
+      在售
+    </view>
+    <view 
+      class="tab-item {{activeTab === 'sold' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="sold"
+    >
+      已售
+    </view>
+  </view>
+  
+  <!-- 商品列表 -->
+  <view class="goods-list">
+    <view class="goods-item" wx:for="{{filteredGoods}}" wx:key="id" bindtap="navigateToDetail" data-id="{{item.id}}">
+      <view class="goods-image">
+        <image src="{{item.images[0]}}" mode="aspectFill"></image>
+      </view>
+      <view class="goods-info">
+        <text class="title">{{item.title}}</text>
+        <text class="price">¥{{item.price}}</text>
+        <text class="time">{{formatTime(item.createdAt)}}</text>
+      </view>
+      <view class="status" wx:if="{{item.isSold}}">
+        已售
+      </view>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{filteredGoods.length === 0}}">
+    <text>暂无商品</text>
+  </view>
+</view>

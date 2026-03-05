@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/register/register",
+    "pages/forgot-password/forgot-password",
+    "pages/appeal/appeal",
+    "pages/change-password/change-password",
+    "pages/user-agreement/user-agreement",
+    "pages/privacy-policy/privacy-policy",
+    "pages/feedback/feedback",
+    "pages/my/my",
+    "pages/publish/publish",
+    "pages/goods-detail/goods-detail",
+    "pages/chat/chat",
+    "pages/my-goods/my-goods",
+    "pages/my-collections/my-collections",
+    "pages/messages/messages",
+    "pages/campus-auth/campus-auth",
+    "pages/admin-user/admin-user"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#667eea",
+    "navigationBarTitleText": "HEU校园二手信息平台",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleTextStyle": "white"
+  },
+  "tabBar": {
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/publish/publish",
+        "text": "发布"
+      },
+      {
+        "pagePath": "pages/my/my",
+        "text": "我的"
+      }
+    ]
+  },
+  "networkTimeout": {
+    "request": 10000,
+    "downloadFile": 10000
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

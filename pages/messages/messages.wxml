@@ -1,0 +1,99 @@
+<view class="container">
+  <!-- 未读消息提示 -->
+  <view class="unread-tip" wx:if="{{totalUnreadCount > 0}}">
+    <text>您有 {{totalUnreadCount}} 条未读消息</text>
+  </view>
+  
+  <!-- 顶部操作栏 -->
+  <view class="toolbar" wx:if="{{totalUnreadCount > 0}}">
+    <button class="mark-all-btn" bindtap="handleMarkAllRead">全部标为已读</button>
+    <button 
+      class="sync-btn" 
+      wx:if="{{hasPendingStatusSync}}" 
+      bindtap="handleRetrySync"
+    >
+      重试同步
+    </button>
+  </view>
+  
+  <!-- 需求帖消息分组 -->
+  <view class="message-group" wx:if="{{demandMessageList.length > 0}}">
+    <view class="group-header">
+      <text class="group-icon">📋</text>
+      <text class="group-title">需求帖消息</text>
+      <text class="group-count">{{demandMessageList.length}}</text>
+    </view>
+    <view class="message-list">
+      <view 
+        class="message-item {{item.isUnread ? 'unread' : ''}}" 
+        wx:for="{{demandMessageList}}" 
+        wx:key="id" 
+        bindtap="navigateToChat" 
+        data-chatid="{{item.id}}"
+        data-targetid="{{item.targetId}}"
+        data-otheruserid="{{item.otherUserId}}"
+        data-isdemand="{{item.isDemand}}"
+      >
+        <view class="unread-line" wx:if="{{item.isUnread}}"></view>
+        <view class="avatar">
+          <image src="{{item.avatar || '../../static/avatar.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="content">
+          <view class="header">
+            <text class="name">{{item.name}}</text>
+            <text class="time">{{formatTime(item.lastMessage.time)}}</text>
+          </view>
+          <view class="source-info">
+            <text class="source-tag">需求帖</text>
+            <text class="source-title">{{item.sourceTitle}}</text>
+          </view>
+          <text class="last-message">{{item.lastMessage.content}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 商品消息分组 -->
+  <view class="message-group" wx:if="{{goodsMessageList.length > 0}}">
+    <view class="group-header">
+      <text class="group-icon">🛍️</text>
+      <text class="group-title">商品消息</text>
+      <text class="group-count">{{goodsMessageList.length}}</text>
+    </view>
+    <view class="message-list">
+      <view 
+        class="message-item {{item.isUnread ? 'unread' : ''}}" 
+        wx:for="{{goodsMessageList}}" 
+        wx:key="id" 
+        bindtap="navigateToChat" 
+        data-chatid="{{item.id}}"
+        data-targetid="{{item.targetId}}"
+        data-otheruserid="{{item.otherUserId}}"
+        data-isdemand="{{item.isDemand}}"
+      >
+        <view class="unread-line" wx:if="{{item.isUnread}}"></view>
+        <view class="avatar">
+          <image src="{{item.avatar || '../../static/avatar.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="content">
+          <view class="header">
+            <text class="name">{{item.name}}</text>
+            <text class="time">{{formatTime(item.lastMessage.time)}}</text>
+          </view>
+          <view class="source-info">
+            <text class="source-tag goods">商品</text>
+            <text class="source-title">{{item.sourceTitle}}</text>
+          </view>
+          <text class="last-message">{{item.lastMessage.content}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{demandMessageList.length === 0 && goodsMessageList.length === 0}}">
+    <text class="empty-icon">💬</text>
+    <text class="empty-text">暂无消息</text>
+    <text class="empty-hint">联系买家或卖家后，消息将显示在这里</text>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "cleanupUserData",
+  "version": "1.0.0",
+  "description": "清理已注销用户数据",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

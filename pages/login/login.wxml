@@ -1,0 +1,87 @@
+<view class="container">
+  <view class="header">
+    <view class="logo">
+      <text class="logo-text">HEU校园二手信息平台</text>
+    </view>
+    <text class="welcome-text">欢迎登录</text>
+  </view>
+  
+  <view class="form-container">
+    <view class="form">
+      <!-- 手机号/账号输入 -->
+      <view class="form-item">
+        <view class="input-wrapper">
+          <text class="input-icon">�</text>
+          <input
+            class="input"
+            placeholder="请输入用户名"
+            type="text"
+            maxlength="20"
+            bindinput="handleUsernameInput"
+            value="{{username}}"
+          />
+        </view>
+      </view>
+      
+      <!-- 密码输入 -->
+      <view class="form-item">
+        <view class="input-wrapper">
+          <text class="input-icon">�</text>
+          <input 
+            class="input" 
+            placeholder="请输入密码" 
+            type="{{showPassword ? 'text' : 'password'}}"
+            bindinput="handlePasswordInput"
+            value="{{password}}"
+          />
+          <text class="eye-icon" bindtap="togglePassword">
+            {{showPassword ? '👁' : '👁‍🗨'}}
+          </text>
+        </view>
+      </view>
+      
+      <!-- 错误提示 -->
+      <view class="error-tips" wx:if="{{errorMessage}}">
+        <text>{{errorMessage}}</text>
+      </view>
+      
+      <!-- 登录按钮 -->
+      <button 
+        class="submit-btn" 
+        bindtap="handleLogin"
+        disabled="{{isLoading || !isAgreed}}"
+      >
+        {{isLoading ? '登录中...' : '登 录'}}
+      </button>
+      
+      <!-- 忘记密码 -->
+      <view class="forgot-password">
+        <text bindtap="goToForgotPassword">忘记密码？</text>
+      </view>
+      
+      <!-- 账号申诉 -->
+      <view class="appeal-link">
+        <text bindtap="goToAppeal">账号被封？点击申诉</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 注册提示 -->
+  <view class="register-hint">
+    <text>还没有账号？</text>
+    <text class="register-link" bindtap="goToRegister">立即注册</text>
+  </view>
+  
+  <!-- 底部信息 -->
+  <view class="footer">
+    <view class="agreement-row" bindtap="toggleAgreement">
+      <view class="checkbox {{isAgreed ? 'checked' : ''}}">
+        <text wx:if="{{isAgreed}}">✓</text>
+      </view>
+      <text class="agreement-text">我已阅读并同意</text>
+      <text class="link" catchtap="goToUserAgreement">《用户协议》</text>
+      <text class="footer-text">和</text>
+      <text class="link" catchtap="goToPrivacyPolicy">《隐私政策》</text>
+    </view>
+  </view>
+</view>

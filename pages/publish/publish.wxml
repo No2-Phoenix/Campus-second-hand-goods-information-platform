@@ -1,0 +1,72 @@
+<view class="container">
+  <view class="trade-notice">
+    <text class="notice-icon">🏪</text>
+    <text class="notice-text">校园二手交易平台 · 发布闲置物品供他人购买</text>
+  </view>
+  <view class="form">
+    <view class="form-item">
+      <text class="label">商品图片</text>
+      <view class="uploader">
+        <view class="upload-item" wx:for="{{images}}" wx:key="index">
+          <image src="{{item}}" mode="aspectFill"></image>
+          <text class="delete-btn" bindtap="deleteImage" data-index="{{index}}">×</text>
+        </view>
+        <view class="upload-btn" bindtap="chooseImage" wx:if="{{images.length < 9}}">
+          <text>+</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="form-item">
+      <text class="label">商品标题</text>
+      <input 
+        class="input" 
+        placeholder="请输入商品标题" 
+        bindinput="handleTitleInput"
+        value="{{title}}"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">商品描述</text>
+      <textarea 
+        class="textarea" 
+        placeholder="请输入商品描述" 
+        bindinput="handleDescriptionInput"
+        value="{{description}}"
+        auto-height
+      ></textarea>
+    </view>
+    
+    <view class="form-item">
+      <text class="label">商品价格</text>
+      <input 
+        class="input" 
+        type="number" 
+        placeholder="请输入商品价格" 
+        bindinput="handlePriceInput"
+        value="{{price}}"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">商品分类</text>
+      <picker 
+        class="picker" 
+        range="{{categories}}" 
+        bindchange="handleCategoryChange"
+        value="{{categoryIndex}}"
+      >
+        <text>{{categories[categoryIndex]}}</text>
+      </picker>
+    </view>
+    
+    <button 
+      class="publish-btn" 
+      bindtap="handlePublish"
+      disabled="{{isLoading}}"
+    >
+      {{isLoading ? '发布中...' : '发布商品'}}
+    </button>
+  </view>
+</view>

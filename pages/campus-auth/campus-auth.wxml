@@ -1,0 +1,68 @@
+<view class="container">
+  <view class="header">
+    <text class="title">校园认证</text>
+    <text class="desc">完成认证后，将获得校园认证标识，提升交易可信度</text>
+  </view>
+  
+  <view class="form" wx:if="{{!isAuthenticated}}">
+    <view class="form-item">
+      <text class="label">学校</text>
+      <input 
+        class="input" 
+        placeholder="请输入学校名称" 
+        bindinput="handleSchoolInput"
+        value="{{school}}"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">学号</text>
+      <input 
+        class="input" 
+        placeholder="请输入学号" 
+        bindinput="handleStudentIdInput"
+        value="{{studentId}}"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">真实姓名</text>
+      <input 
+        class="input" 
+        placeholder="请输入真实姓名" 
+        bindinput="handleRealNameInput"
+        value="{{realName}}"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="label">上传学生证</text>
+      <view class="uploader">
+        <view class="upload-item" wx:if="{{studentCard}}">
+          <image src="{{studentCard}}" mode="aspectFill"></image>
+          <text class="delete-btn" bindtap="deleteStudentCard">×</text>
+        </view>
+        <view class="upload-btn" bindtap="chooseStudentCard" wx:if="{{!studentCard}}">
+          <text>+</text>
+          <text>上传学生证照片</text>
+        </view>
+      </view>
+    </view>
+    
+    <button 
+      class="auth-btn" 
+      bindtap="handleAuth"
+      disabled="{{isLoading}}"
+    >
+      {{isLoading ? '认证中...' : '提交认证'}}
+    </button>
+  </view>
+  
+  <view class="authenticated" wx:else>
+    <view class="success-icon">
+      <text>✓</text>
+    </view>
+    <text class="success-title">认证成功</text>
+    <text class="success-desc">您已完成校园认证，获得校园认证标识</text>
+  </view>
+</view>

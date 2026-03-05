@@ -1,0 +1,14 @@
+<view class="container">
+  <view class="header">
+    <text class="title">用户协议</text>
+    <text class="subtitle">请仔细阅读以下条款</text>
+  </view>
+
+  <scroll-view class="content" scroll-y="true">
+    <text class="agreement-text">{{content}}</text>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <button class="back-btn" bindtap="goBack">我已阅读并返回</button>
+  </view>
+</view>

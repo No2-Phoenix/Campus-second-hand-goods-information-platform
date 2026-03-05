@@ -1,0 +1,14 @@
+<view class="container">
+  <view class="header">
+    <text class="title">隐私政策</text>
+    <text class="subtitle">我们重视您的隐私保护</text>
+  </view>
+
+  <scroll-view class="content" scroll-y="true">
+    <text class="agreement-text">{{content}}</text>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <button class="back-btn" bindtap="goBack">我已阅读并返回</button>
+  </view>
+</view>

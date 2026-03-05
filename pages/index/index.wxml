@@ -1,0 +1,83 @@
+<view class="index">
+  <view class="search-bar">
+    <input type="text" placeholder="搜索商品" class="search-input" bindinput="handleSearchInput" bindconfirm="handleSearch" />
+    <button class="search-btn" bindtap="handleSearch">搜索</button>
+  </view>
+  <view class="filter-bar">
+    <view class="filter-item" bindtap="showCategoryFilter">
+      <text>{{ selectedCategory || '全部分类' }}</text>
+      <text class="filter-arrow">▼</text>
+    </view>
+    <view class="filter-item" bindtap="showPriceFilter">
+      <text>{{ selectedPrice || '价格' }}</text>
+      <text class="filter-arrow">▼</text>
+    </view>
+    <view class="filter-item" bindtap="showStatusFilter">
+      <text>{{ selectedStatus === 'onsale' ? '在售' : (selectedStatus === 'sold' ? '已售空' : '销售状态') }}</text>
+      <text class="filter-arrow">▼</text>
+    </view>
+  </view>
+  <view class="category">
+    <view class="category-item" wx:for="{{ categories }}" wx:key="index" bindtap="handleCategoryClick" data-category="{{ item.name }}">
+      <view class="category-icon-placeholder">{{ item.iconText }}</view>
+      <text>{{ item.name }}</text>
+    </view>
+  </view>
+  <view class="goods-list">
+    <view class="goods-item" wx:for="{{ filteredGoods }}" wx:key="id" bindtap="goGoodsDetail" data-goods-id="{{ item.id || item.goodsId }}">
+      <view class="status-badge {{item.isSold ? 'sold' : 'onsale'}}">
+        {{item.isSold ? '已售空' : '在售'}}
+      </view>
+      <image src="{{ item.image || item.images[0] || '' }}" class="goods-image" mode="aspectFill" />
+      <view class="goods-info">
+        <text class="goods-name">{{ item.title || item.name }}</text>
+        <text class="goods-price">¥{{ item.price }}</text>
+        <text class="goods-seller">{{ item.userName || item.seller }}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类筛选弹窗 -->
+  <view class="filter-popup" wx:if="{{ showCategoryPopup }}">
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">选择分类</text>
+        <text class="popup-close" bindtap="closeCategoryPopup">✕</text>
+      </view>
+      <view class="popup-body">
+        <view class="popup-item" bindtap="selectCategory">全部分类</view>
+        <view class="popup-item" wx:for="{{ categories }}" wx:key="index" bindtap="selectCategory" data-category="{{ item.name }}">{{ item.name }}</view>
+      </view>
+    </view>
+  </view>
+  <!-- 价格筛选弹窗 -->
+  <view class="filter-popup" wx:if="{{ showPricePopup }}">
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">选择价格</text>
+        <text class="popup-close" bindtap="closePricePopup">✕</text>
+      </view>
+      <view class="popup-body">
+        <view class="popup-item" bindtap="selectPrice">全部价格</view>
+        <view class="popup-item" bindtap="selectPrice" data-price="0-100">0-100元</view>
+        <view class="popup-item" bindtap="selectPrice" data-price="100-500">100-500元</view>
+        <view class="popup-item" bindtap="selectPrice" data-price="500-1000">500-1000元</view>
+        <view class="popup-item" bindtap="selectPrice" data-price="1000+">1000元以上</view>
+      </view>
+    </view>
+  </view>
+  <!-- 销售状态筛选弹窗 -->
+  <view class="filter-popup" wx:if="{{ showStatusPopup }}">
+    <view class="popup-content">
+      <view class="popup-header">
+        <text class="popup-title">选择销售状态</text>
+        <text class="popup-close" bindtap="closeStatusPopup">✕</text>
+      </view>
+      <view class="popup-body">
+        <view class="popup-item" bindtap="selectStatus">全部状态</view>
+        <view class="popup-item" bindtap="selectStatus" data-status="onsale">在售</view>
+        <view class="popup-item" bindtap="selectStatus" data-status="sold">已售空</view>
+      </view>
+    </view>
+  </view>
+</view>

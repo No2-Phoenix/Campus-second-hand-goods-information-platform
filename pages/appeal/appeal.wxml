@@ -1,0 +1,60 @@
+<view class="container">
+  <view class="header" wx:if="{{!submitted}}">
+    <text class="title">账号申诉</text>
+    <text class="subtitle">请输入您的账号信息进行申诉</text>
+  </view>
+
+  <view class="success-view" wx:if="{{submitted}}">
+    <view class="success-icon">✓</view>
+    <text class="success-title">申诉已提交</text>
+    <text class="success-text">您的申诉已成功提交，请等待管理员审核。审核结果将通过系统通知您。</text>
+    <button class="back-btn" bindtap="goToLogin">返回登录</button>
+  </view>
+
+  <view class="form-container" wx:if="{{!submitted}}">
+    <view class="form">
+      <view class="form-item">
+        <text class="label">用户名 *</text>
+        <input
+          class="input"
+          placeholder="请输入注册时的用户名"
+          type="text"
+          maxlength="20"
+          bindinput="handleNicknameInput"
+          value="{{nickname}}"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="label">申诉理由 *</text>
+        <textarea 
+          class="textarea" 
+          placeholder="请详细说明您的申诉理由（10-500字）" 
+          maxlength="500"
+          bindinput="handleReasonInput"
+          value="{{reason}}"
+        />
+        <text class="char-count">{{reason.length}}/500</text>
+      </view>
+
+      <view class="error-tips" wx:if="{{errorMessage}}">
+        <text>{{errorMessage}}</text>
+      </view>
+
+      <button 
+        class="submit-btn" 
+        bindtap="submitAppeal"
+        disabled="{{isLoading}}"
+      >
+        {{isLoading ? '提交中...' : '提 交 申 诉'}}
+      </button>
+    </view>
+  </view>
+
+  <view class="tips" wx:if="{{!submitted}}">
+    <text class="tips-title">申诉须知</text>
+    <text class="tips-text">1. 请确保填写的用户名与被封禁账号一致</text>
+    <text class="tips-text">2. 请详细说明申诉理由，以便管理员审核</text>
+    <text class="tips-text">3. 管理员将在24小时内处理您的申诉</text>
+  </view>
+</view>

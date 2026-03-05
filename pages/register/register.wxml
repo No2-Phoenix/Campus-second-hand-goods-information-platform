@@ -1,0 +1,92 @@
+<view class="container">
+  <view class="header">
+    <text class="title">创建账号</text>
+    <text class="subtitle">设置用户名和密码即可注册</text>
+  </view>
+
+  <view class="form-container">
+    <view class="form">
+      <!-- 用户名输入 -->
+      <view class="form-item">
+        <view class="input-wrapper">
+          <text class="input-icon">👤</text>
+          <input
+            class="input"
+            placeholder="请设置用户名（2-20位）"
+            type="text"
+            maxlength="20"
+            bindinput="handleNicknameInput"
+            value="{{nickname}}"
+          />
+        </view>
+      </view>
+
+      <!-- 密码输入 -->
+      <view class="form-item">
+        <view class="input-wrapper">
+          <text class="input-icon">🔒</text>
+          <input
+            class="input"
+            placeholder="请设置密码（6-20位）"
+            type="{{showPassword ? 'text' : 'password'}}"
+            bindinput="handlePasswordInput"
+            value="{{password}}"
+          />
+          <text class="eye-icon" bindtap="togglePassword">
+            {{showPassword ? '👁' : '👁‍🗨'}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 确认密码输入 -->
+      <view class="form-item">
+        <view class="input-wrapper">
+          <text class="input-icon">🔒</text>
+          <input
+            class="input"
+            placeholder="请确认密码"
+            type="{{showConfirmPassword ? 'text' : 'password'}}"
+            bindinput="handleConfirmPasswordInput"
+            value="{{confirmPassword}}"
+          />
+          <text class="eye-icon" bindtap="toggleConfirmPassword">
+            {{showConfirmPassword ? '👁' : '👁‍🗨'}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 错误提示 -->
+      <view class="error-tips" wx:if="{{errorMessage}}">
+        <text>{{errorMessage}}</text>
+      </view>
+
+      <!-- 注册按钮 -->
+      <button
+        class="submit-btn"
+        bindtap="handleRegister"
+        disabled="{{isLoading}}"
+      >
+        {{isLoading ? '注册中...' : '完 成 注 册'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 返回登录 -->
+  <view class="login-hint">
+    <text>已有账号？</text>
+    <text class="login-link" bindtap="goToLogin">立即登录</text>
+  </view>
+
+  <!-- 用户协议 -->
+  <view class="footer">
+    <view class="agreement-row" bindtap="toggleAgreement">
+      <view class="checkbox {{isAgreed ? 'checked' : ''}}">
+        <text wx:if="{{isAgreed}}">✓</text>
+      </view>
+      <text class="agreement-text">我已阅读并同意</text>
+      <text class="link" catchtap="goToUserAgreement">《用户协议》</text>
+      <text class="footer-text">和</text>
+      <text class="link" catchtap="goToPrivacyPolicy">《隐私政策》</text>
+    </view>
+  </view>
+</view>

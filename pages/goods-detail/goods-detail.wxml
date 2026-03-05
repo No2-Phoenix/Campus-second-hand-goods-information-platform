@@ -1,0 +1,55 @@
+<view class="container">
+  <!-- 商品图片 -->
+  <swiper class="image-swiper" indicator-dots="{{true}}" autoplay="{{false}}">
+    <swiper-item wx:for="{{goods.images}}" wx:key="index">
+      <image src="{{item}}" mode="aspectFill"></image>
+    </swiper-item>
+  </swiper>
+  
+  <!-- 商品信息 -->
+  <view class="goods-info">
+    <text class="price">¥{{goods.price}}</text>
+    <text class="title">{{goods.title}}</text>
+    <view class="meta">
+      <text class="category">{{goods.category}}</text>
+      <text class="time">{{formatTime(goods.createdAt)}}</text>
+    </view>
+    <view class="status-tag {{goods.isSold ? 'sold' : 'selling'}}">
+      {{goods.isSold ? '已售空' : '在售'}}
+    </view>
+  </view>
+  
+  <!-- 卖家信息 -->
+  <view class="seller-info">
+    <view class="avatar">
+      <image src="{{sellerInfo.avatar || '../../static/avatar.png'}}" mode="aspectFill"></image>
+    </view>
+    <view class="info">
+      <text class="name">{{sellerInfo.nickname}}</text>
+      <text class="auth">{{sellerInfo.isCampusAuth ? '已认证' : '未认证'}}</text>
+    </view>
+    <button class="contact-btn" bindtap="handleContact">
+      联系卖家
+    </button>
+  </view>
+  
+  <!-- 商品描述 -->
+  <view class="description">
+    <text class="section-title">商品描述</text>
+    <text class="content">{{goods.description}}</text>
+  </view>
+  
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <button class="collect-btn" bindtap="handleCollect">
+      <text>{{isCollected ? '❤️' : '🤍'}}</text>
+      <text>{{isCollected ? '已收藏' : '收藏'}}</text>
+    </button>
+  </view>
+  <!-- 卖家操作栏 -->
+  <view class="seller-action" wx:if="{{isOwner}}">
+    <button class="status-toggle-btn" bindtap="toggleGoodsStatus">
+      {{goods.isSold ? '上架商品' : '标记为已售空'}}
+    </button>
+  </view>
+</view>

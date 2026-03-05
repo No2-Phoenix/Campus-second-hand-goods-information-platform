@@ -1,0 +1,23 @@
+<view class="container">
+  <!-- 商品列表 -->
+  <view class="goods-list">
+    <view class="goods-item" wx:for="{{collectedGoods}}" wx:key="id" bindtap="navigateToDetail" data-id="{{item.id}}">
+      <view class="goods-image">
+        <image src="{{item.images[0]}}" mode="aspectFill"></image>
+      </view>
+      <view class="goods-info">
+        <text class="title">{{item.title}}</text>
+        <text class="price">¥{{item.price}}</text>
+        <text class="seller">卖家：{{item.userName}}</text>
+      </view>
+      <view class="action">
+        <text class="delete-btn" bindtap="handleDelete" data-id="{{item.id}}">取消收藏</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{collectedGoods.length === 0}}">
+    <text>暂无收藏</text>
+  </view>
+</view>
